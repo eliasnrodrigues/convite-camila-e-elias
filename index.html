@@ -272,6 +272,38 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
 .face.pink.rose-stock{
   box-shadow:0 1px 0 #b98785,0 14px 40px #23192349;
 }
+
+/* Size the whole open envelope against the available stage, including its flap. */
+.page{
+  height:100svh;min-height:0;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:24px 16px 16px;gap:12px;
+}
+.scene,.scene:has(.open){
+  min-height:0;height:100%;padding:0;
+  container-type:size;transition:none;
+}
+.scene{--envelope-width:min(88vw,360px,62cqh)}
+.scene:has(.open){--envelope-width:min(88vw,360px,39cqh)}
+.envelope{
+  transition:width .85s cubic-bezier(.43,.04,.21,1),transform .85s cubic-bezier(.43,.04,.21,1);
+}
+.envelope.open{transform:translateY(35%)}
+.footer{min-height:52px;align-content:center}
+.masthead h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+@media(max-width:600px){
+  .page{padding:16px 10px 12px;gap:8px}
+  .masthead p{font-size:.65rem;letter-spacing:.18em}
+  .masthead h1{font-size:2.6rem;margin:.12em 0}
+  .date{font-size:.875rem}
+  .footer p{font-size:.875rem}
+}
+@media(max-height:500px){
+  .page{padding:8px;gap:4px}
+  .masthead h1{font-size:1.9rem;margin:0}
+  .masthead p{display:none}
+  .footer{min-height:35px}
+}
 </style>
 </head>
 <body>
