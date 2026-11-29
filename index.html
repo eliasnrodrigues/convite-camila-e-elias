@@ -188,6 +188,28 @@ dialog[open] .reader > .face,dialog[open] .book-wrap{animation:lift .5s cubic-be
   clip-path:polygon(29% 0,71% 0,100% 100%,0 100%);
   background-position:center bottom;
 }
+
+/* Both surfaces reveal adjacent sections of one full-height lining. */
+.envelope{
+  --lining-width:calc(var(--envelope-width) - 12px);
+  --lining-height:calc(var(--envelope-width) * 2.364);
+}
+.flap-back::after{
+  inset:0 6px 7px;
+  clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+  background-size:var(--lining-width) var(--lining-height);
+  background-position:center top;
+  background-repeat:no-repeat;
+}
+.rear{
+  border:0;
+  border-left:6px solid #14233b;
+  border-right:6px solid #14233b;
+  background-size:var(--lining-width) var(--lining-height);
+  background-position:center bottom;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
 </style>
 </head>
 <body>
