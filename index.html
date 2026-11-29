@@ -438,6 +438,15 @@ body.touring .guide,body.touring #hint{visibility:hidden}
 .site-link{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:5px;background:#19283e;color:#fff7eb;text-decoration:none;font:500 .9rem/1.4 system-ui}
 .site-link span{color:#e6c799;font-size:1.1em}
 .site-link:is(:hover,:focus-visible){background:#2a405a}
+/* Let the flap ease into its resting position before returning the page. */
+.envelope.open.closing .flap{transition-timing-function:cubic-bezier(.36,.06,.18,1);transition-duration:960ms}
+@media(prefers-reduced-motion:no-preference){
+  .page:has(.envelope.closing) :is(.masthead,.footer){opacity:0;transition:opacity .32s ease}
+  .page.returning .envelope{transition:none;transform-origin:top left}
+  .page.returning :is(.masthead,.footer,.guide-seal){animation:return-text .72s cubic-bezier(.2,.65,.3,1) both}
+  .page.returning .footer,.page.returning .guide-seal{animation-delay:90ms}
+  @keyframes return-text{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+}
 </style>
 <link rel="stylesheet" href="assets/assinatura.css">
 </head>
@@ -529,9 +538,13 @@ function setEnvelope(isOpen) {
   reset.hidden = !isOpen;
   select('hint').textContent = isOpen ? 'Toque no cartão azul para ler o convite ou no rosê para ver os detalhes.' : 'Toque no lacre dourado para abrir.';
   (isOpen ? reset : seal).focus({preventScroll:true});
+  if (!isOpen) {
+    window.scrollTo({top:0, behavior:'instant'});
+    return;
+  }
   requestAnimationFrame(() => {
     const scene = document.querySelector('.scene').getBoundingClientRect();
-    const target = isOpen ? window.scrollY + scene.top + scene.height / 2 - window.innerHeight / 2 : 0;
+    const target = window.scrollY + scene.top + scene.height / 2 - window.innerHeight / 2;
     window.scrollTo({
       top: Math.max(0, target),
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
@@ -592,9 +605,28 @@ async function closeEnvelope() {
   getComputedStyle(flap).transform;
   const motion = flap.getAnimations().find(animation => animation.transitionProperty === 'transform');
   if (motion) await motion.finished.catch(() => {});
+  const page = envelope.closest('.page');
+  const previous = envelope.getBoundingClientRect();
+  const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate) page.classList.add('returning');
   envelope.classList.remove('closing');
   reset.disabled = false;
   setEnvelope(false);
+  if (animate) {
+    const next = envelope.getBoundingClientRect();
+    const dx = previous.left - next.left;
+    const dy = previous.top - next.top;
+    const scale = previous.width / next.width;
+    seal.disabled = true;
+    const settle = envelope.animate([
+      {transform:`translate(${dx}px,${dy}px) scale(${scale})`},
+      {transform:'none'}
+    ], {duration:820, easing:'cubic-bezier(.22,.68,.22,1)'});
+    await settle.finished.catch(() => {});
+    page.classList.remove('returning');
+    seal.disabled = false;
+    seal.focus({preventScroll:true});
+  }
 }
 reset.addEventListener('click', closeEnvelope);
 blue.addEventListener('click', () => {
