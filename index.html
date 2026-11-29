@@ -318,6 +318,26 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
 .flap-back .corner.right{
   left:auto;right:26.5%;transform:scaleX(-1);transform-origin:center;
 }
+
+.scene:has(.open){--envelope-width:min(88vw,360px,62cqh)}
+.envelope{transition:transform .85s cubic-bezier(.43,.04,.21,1)}
+.envelope.open{transform:translateY(35.3%)}
+.page:has(.envelope.open){
+  height:max(100svh,calc(var(--open-width) * 2.5));
+  padding:0 10px;gap:0;grid-template-rows:0 minmax(0,1fr) 0;
+}
+.masthead,.footer{transition:transform .65s ease,opacity .45s ease}
+.page:has(.envelope.open) .masthead{
+  transform:translateY(-120%);opacity:0;pointer-events:none;
+}
+.page:has(.envelope.open) .footer{
+  transform:translateY(120%);opacity:0;pointer-events:none;
+}
+.page:has(.envelope.open) .scene{grid-row:2}
+#reset{position:fixed;z-index:5;right:12px;top:12px;padding:10px 14px;
+  background:#fffaf2e8;border:1px solid #b99b7a55;border-radius:30px;
+  text-decoration:none;font-size:.8rem}
+body{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -350,8 +370,8 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
   </div>
   <footer class="footer">
     <p id="hint" aria-live="polite">Toque no lacre dourado para abrir.</p>
-    <button class="text-button" id="reset" hidden>Fechar envelope</button>
   </footer>
+  <button class="text-button" id="reset" hidden>Fechar envelope</button>
 </main>
 <dialog id="dialog" aria-label="Leitura do convite">
   <div class="reader">
@@ -381,6 +401,13 @@ const turn = select('turn');
 let selectedPaper;
 
 function setEnvelope(isOpen) {
+  if (isOpen) {
+    const width = envelope.getBoundingClientRect().width;
+    envelope.style.setProperty('--envelope-width', width + 'px');
+    document.querySelector('.page').style.setProperty('--open-width', width + 'px');
+  } else {
+    envelope.style.removeProperty('--envelope-width');
+  }
   envelope.classList.toggle('open', isOpen);
   seal.setAttribute('aria-expanded', String(isOpen));
   seal.disabled = isOpen;
