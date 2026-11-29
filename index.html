@@ -404,6 +404,23 @@ body{overflow-x:clip}
  .invitation-viewport{max-height:calc(100svh - 65px)}
  .invitation-reader{width:100%}
 }
+@media(max-width:600px){
+  .envelope:not(.open) .guide-seal{
+    top:calc(100% + 10px);left:0;right:0;width:auto;padding:0;
+    background:transparent;color:#624d40;text-shadow:none;font-size:.95rem;
+  }
+  .guide-seal br{display:none}
+  .guide-seal .seal-copy{font-size:0}
+  .guide-seal .seal-copy::after{content:"Toque no lacre para abrir";font-size:.95rem}
+  .envelope:not(.open) .guide-seal svg{
+    position:absolute;left:54%;bottom:calc(100% + 3px);width:13%;
+    height:calc(var(--envelope-width) * .35);transform:none;color:#bca073;
+  }
+  .guide-seal .desktop-arrow{display:none}
+  .guide-seal .mobile-arrow{display:block}
+  .page:not(:has(.open)) #hint{visibility:hidden}
+}
+@media(min-width:601px){.guide-seal .mobile-arrow{display:none}}
 </style>
 </head>
 <body>
@@ -422,7 +439,7 @@ body{overflow-x:clip}
   </header>
   <div class="scene">
     <div class="envelope" id="envelope">
-<div class="guide guide-seal">Clique no lacre<br>para abrir o convite<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="guide guide-seal"><span class="seal-copy">Clique no lacre<br> para abrir o convite</span><svg class="mobile-arrow" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M36 97 Q37 51 3 4 M4 13 L3 4 L12 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="desktop-arrow" viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="guide guide-blue">Clique no cartão azul<br>para ler o convite<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="guide guide-pink">Clique no cartão rosê<br>para ver os detalhes<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="shell rear" aria-hidden="true"></div>
