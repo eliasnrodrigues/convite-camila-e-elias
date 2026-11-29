@@ -421,6 +421,17 @@ body{overflow-x:clip}
   .page:not(:has(.open)) #hint{visibility:hidden}
 }
 @media(min-width:601px){.guide-seal .mobile-arrow{display:none}}
+.qr-mobile-label{display:none}
+@media(max-width:600px){
+  .envelope.open .guide-blue,.envelope.open .guide-pink{display:none}
+  .page:has(.envelope.open) .footer{padding:0 16px}
+  .page:has(.envelope.open) #hint{max-width:28ch;line-height:1.5}
+  .qr-guide:not([hidden]){background:transparent;border-radius:0;padding:0;margin:0}
+  .qr-guide svg,.qr-desktop-label{display:none}
+  .qr-mobile-label{display:inline}
+  .qr-guide a{display:block;padding:9px 11px;color:#fffaf4;text-shadow:0 1px 4px #221b28;font:500 .93rem/1.4 system-ui;text-underline-offset:4px}
+  dialog:has(#book-wrap:not([hidden])) .reader{row-gap:8px}
+}
 </style>
 </head>
 <body>
@@ -479,7 +490,7 @@ body{overflow-x:clip}
       <article class="face pink back rose-stock" id="back" aria-hidden="true"><img class="rose-art rose-back" alt="Manual dos convidados. Convite nominal. Confirme até 30 de novembro. Chegue no horário marcado. Participe da cerimônia. Cuidado para não atrapalhar os fotógrafos. Não saia sem se despedir. Aguarde a liberação da mesa de doces. Não leve a decoração para casa. Aproveite a festa!" width="1240" height="1748"></article>
     </div>
     </div>
-    <p class="qr-guide" id="qr-guide" hidden><svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer">Toque no QR code para acessar nosso site</a></p>
+    <p class="qr-guide" id="qr-guide" hidden><svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer"><span class="qr-desktop-label">Toque no QR code para acessar nosso site</span><span class="qr-mobile-label">Acessar o site dos noivos ↗</span></a></p>
 <button class="turn" id="turn" hidden>Ver verso</button>
   </div>
 </dialog>
@@ -509,7 +520,7 @@ function setEnvelope(isOpen) {
   blue.disabled = !isOpen;
   pink.disabled = !isOpen;
   reset.hidden = !isOpen;
-  select('hint').textContent = isOpen ? 'Toque em um cartão para ler.' : 'Toque no lacre dourado para abrir.';
+  select('hint').textContent = isOpen ? 'Toque no cartão azul para ler o convite ou no rosê para ver os detalhes.' : 'Toque no lacre dourado para abrir.';
   (isOpen ? reset : seal).focus({preventScroll:true});
   requestAnimationFrame(() => {
     const scene = document.querySelector('.scene').getBoundingClientRect();
