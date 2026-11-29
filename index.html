@@ -210,6 +210,14 @@ dialog[open] .reader > .face,dialog[open] .book-wrap{animation:lift .5s cubic-be
   background-repeat:no-repeat;
   box-shadow:none;
 }
+
+/* Restore the original floral scale and align the pattern at the fold. */
+.flap-back::after,.rear{
+  background-size:var(--lining-tile) var(--lining-tile);
+  background-repeat:repeat;
+}
+.flap-back::after{background-position:center bottom}
+.rear{background-position:center top}
 </style>
 </head>
 <body>
