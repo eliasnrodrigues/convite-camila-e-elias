@@ -367,10 +367,54 @@ body{overflow-x:clip}
 @media(max-width:600px){
   .page:has(.envelope.open){padding:16px 10px 20px;gap:16px}
 }
+
+.welcoming{overflow:hidden}
+.welcome{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;background:radial-gradient(ellipse at center,#fffaf5,#efe1d8);gap:18px}
+.welcome p{margin:0;max-width:380px;line-height:1.6;color:#66535b}
+.welcome .welcome-kicker{font-size:2rem;color:#92704e}
+.welcome h2{font-size:clamp(2.7rem,8vw,4.5rem);font-weight:400;line-height:1.1;margin:6px 0 18px;max-width:90vw;overflow-wrap:anywhere}
+#enter-invitation{border:1px solid #97734a;border-radius:40px;padding:16px 26px;background:#14233b;color:#f6e1bd;font-size:1rem;margin-top:18px}
+.guide{position:absolute;z-index:6;color:#6d513d;font:italic 1rem/1.4 Georgia,serif;pointer-events:none;text-align:center;text-shadow:0 1px 4px #fff}
+.guide svg{display:block;width:90px;height:54px;margin:auto}
+.guide-seal{top:69%;right:104%;width:170px}
+.guide-seal svg{transform:rotate(-25deg)}
+.guide-blue,.guide-pink{display:none}
+.open .guide-seal{display:none}
+.open .guide-blue{display:block;left:-55%;top:0;width:52%}
+.open .guide-pink{display:block;right:-55%;top:34%;width:52%}
+.guide-pink svg{transform:scaleX(-1)}
+.reader-bar{gap:10px;position:sticky;top:0;z-index:10;padding:6px 0}
+.invitation-viewport{width:100%;overflow:auto;max-height:calc(100svh - 90px);touch-action:pan-x pan-y pinch-zoom}
+.zoomed .invitation-reader{width:200%;max-width:none}
+.qr-link{position:absolute;z-index:3;left:61%;top:30%;width:26%;height:18%;border-radius:4px}
+.qr-link:focus-visible{outline:3px solid #86653b;outline-offset:4px}
+.qr-guide{display:flex;align-items:center;gap:8px;margin:0;background:#fff8efee;padding:8px 15px;border-radius:20px;font-size:.95rem;color:#503a2c}
+.qr-guide svg{width:50px;height:36px;transform:rotate(-90deg)}
+.qr-guide a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ .guide{font-size:.8rem}
+ .guide-seal{right:auto;left:-1%;top:77%;width:48%;background:#fff7edeb;padding:6px;border-radius:12px}
+ .guide-seal svg{position:absolute;bottom:85%;left:55%;width:70px;transform:rotate(-78deg)}
+ .open .guide-blue{left:-2%;top:-28%;width:48%;background:#fff7edef;padding:6px;border-radius:12px}
+ .open .guide-pink{right:-2%;top:-12%;width:48%;background:#fff7edef;padding:6px;border-radius:12px}
+ .guide svg{height:37px;width:65px}
+ dialog:has(#invitation:not([hidden])){width:100vw;max-width:100vw;padding:0;margin:auto 0}
+ dialog:has(#invitation:not([hidden])) .reader{gap:8px}
+ dialog:has(#invitation:not([hidden])) .reader-bar{padding:8px}
+ .invitation-viewport{max-height:calc(100svh - 65px)}
+ .invitation-reader{width:100%}
+}
 </style>
 </head>
 <body>
-<main class="page">
+<section class="welcome" id="welcome" aria-label="Boas-vindas">
+<p class="welcome-kicker">Camila e Elias</p>
+<p>Preparamos este convite para você</p>
+<h2 id="guest-name">Ulisses Nascimento</h2>
+<p>Será uma alegria compartilhar este dia com você.</p>
+<button id="enter-invitation">Conhecer o convite</button>
+</section>
+<main class="page" inert>
   <header class="masthead">
     <p>Convite de casamento</p>
     <h1>Camila <i>e</i> Elias</h1>
@@ -378,6 +422,9 @@ body{overflow-x:clip}
   </header>
   <div class="scene">
     <div class="envelope" id="envelope">
+<div class="guide guide-seal">Clique no lacre<br>para abrir o convite<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="guide guide-blue">Clique no cartão azul<br>para ler o convite<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="guide guide-pink">Clique no cartão rosê<br>para ver os detalhes<svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="shell rear" aria-hidden="true"></div>
       <div class="papers">
         <button class="paper blue" id="blue" disabled aria-haspopup="dialog" aria-label="Ler convite de Camila e Elias"><img class="invitation-art" alt="Convite de Camila e Elias" width="1460" height="2048"></button>
@@ -404,17 +451,19 @@ body{overflow-x:clip}
 </main>
 <dialog id="dialog" aria-label="Leitura do convite">
   <div class="reader">
-    <div class="reader-bar"><button class="close" id="close" autofocus>Fechar</button></div>
-    <article class="invitation-reader" id="invitation" hidden>
+    <div class="reader-bar"><button class="close" id="zoom-card" aria-pressed="false" hidden>Ampliar cartão</button><button class="close" id="close" autofocus>Fechar</button></div>
+    <div class="invitation-viewport" id="invitation-viewport"><article class="invitation-reader" id="invitation" hidden>
 <img class="invitation-art" alt="Camila e Elias convidam para seu casamento, com a bênção de seus pais Roberta Sousa, Jhones Cordeiro, Terezinha Maria Rodrigues e Eldo de Sousa Rodrigues. Sábado, 12 de dezembro de 2026, às 15h30. Espaço Rodrigues Buffet, Av. Guacy Fernandes Domingues, 94A, Embu Mirim, Itapecerica da Serra. Confirmação de presença até 30/11/2026." width="1460" height="2048">
-</article>
+</article></div>
     <div class="book-wrap" id="book-wrap" hidden>
       <div class="book" id="book">
-      <article class="face pink rose-stock" id="front"><img class="rose-art rose-front" alt="Confirmação de presença. Reservamos 2 lugares para você. Confirme até 30/11/2026. Código CE. Homens, terno completo ou traje social. Mulheres, vestido longo ou alfaiataria, evite branco, off-white e azul-petróleo." width="1240" height="1754"></article>
+      <article class="face pink rose-stock" id="front">
+<a class="qr-link" href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site de Camila e Elias pelo QR code"></a><img class="rose-art rose-front" alt="Confirmação de presença. Reservamos 2 lugares para você. Confirme até 30/11/2026. Código CE. Homens, terno completo ou traje social. Mulheres, vestido longo ou alfaiataria, evite branco, off-white e azul-petróleo." width="1240" height="1754"></article>
       <article class="face pink back rose-stock" id="back" aria-hidden="true"><img class="rose-art rose-back" alt="Manual dos convidados. Convite nominal. Confirme até 30 de novembro. Chegue no horário marcado. Participe da cerimônia. Cuidado para não atrapalhar os fotógrafos. Não saia sem se despedir. Aguarde a liberação da mesa de doces. Não leve a decoração para casa. Aproveite a festa!" width="1240" height="1748"></article>
     </div>
     </div>
-    <button class="turn" id="turn" hidden>Ver verso</button>
+    <p class="qr-guide" id="qr-guide" hidden><svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer">Toque no QR code para acessar nosso site</a></p>
+<button class="turn" id="turn" hidden>Ver verso</button>
   </div>
 </dialog>
 <script>
@@ -459,16 +508,26 @@ function showSide(showBack) {
   book.classList.toggle('flipped', showBack);
   select('front').setAttribute('aria-hidden', String(showBack));
   select('back').setAttribute('aria-hidden', String(!showBack));
+  select('qr-guide').hidden = showBack || book.hidden;
+  select('front').inert = showBack;
+  select('back').inert = !showBack;
   turn.textContent = showBack ? 'Ver frente' : 'Ver verso';
 }
 
 function readPaper(paper) {
   selectedPaper = paper;
   const isPink = paper === pink;
+  select('invitation-viewport').hidden = isPink;
+  select('zoom-card').hidden = isPink;
+  select('qr-guide').hidden = !isPink;
+  dialog.classList.remove('zoomed');
+  select('zoom-card').setAttribute('aria-pressed','false');
+  select('zoom-card').textContent = 'Ampliar cartão';
   select('invitation').hidden = isPink;
   select('book-wrap').hidden = turn.hidden = !isPink;
   showSide(false);
   dialog.setAttribute('aria-label', isPink ? 'Confirmação de presença' : 'Convite de casamento');
+  select('qr-guide').hidden = !isPink;
   dialog.showModal();
 }
 
@@ -483,6 +542,22 @@ dialog.addEventListener('click', event => {
 });
 dialog.addEventListener('close', () => selectedPaper.focus({preventScroll:true}));
 
+
+const guestName = new URLSearchParams(window.location.search).get('nome');
+if (guestName && guestName.trim()) select('guest-name').textContent = guestName.trim().slice(0,120);
+document.body.classList.add('welcoming');
+select('enter-invitation').addEventListener('click', () => {
+  select('welcome').hidden = true;
+  document.body.classList.remove('welcoming');
+  document.querySelector('.page').inert = false;
+  window.scrollTo(0,0);
+  seal.focus({preventScroll:true});
+});
+select('zoom-card').addEventListener('click', () => {
+  const zoomed = dialog.classList.toggle('zoomed');
+  select('zoom-card').setAttribute('aria-pressed',String(zoomed));
+  select('zoom-card').textContent = zoomed ? 'Tamanho normal' : 'Ampliar cartão';
+});
 const artwork = new Image();
 artwork.onload = () => {
   const canvas = document.createElement('canvas');
