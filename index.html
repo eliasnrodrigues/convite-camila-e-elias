@@ -338,6 +338,16 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
   background:#fffaf2e8;border:1px solid #b99b7a55;border-radius:30px;
   text-decoration:none;font-size:.8rem}
 body{overflow-x:clip}
+
+/* Explicit face visibility also prevents mobile backface compositing leaks. */
+.flap-front{visibility:visible;transition:visibility 0s .34s}
+.open .flap-front{visibility:hidden;transition:visibility 0s .34s}
+.flap-back{visibility:hidden;transition:visibility 0s .34s}
+.open .flap-back{visibility:visible;transition:visibility 0s .34s}
+.flap-side{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .flap-front,.flap-back,.open .flap-front,.open .flap-back{transition:none}
+}
 </style>
 </head>
 <body>
