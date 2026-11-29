@@ -174,6 +174,20 @@ dialog[open] .reader > .face,dialog[open] .book-wrap{animation:lift .5s cubic-be
 .flap-back::before{background:#14233b}
 .envelope::after{background:#14233b;box-shadow:none}
 .rear{border-color:#14233b}
+
+/* The lining meets at the fold with identical scale and horizontal alignment. */
+.open .flap{transform:rotateX(-180deg)}
+.envelope::after{display:none}
+.rear{
+  border:0;
+  background-position:center top;
+  box-shadow:inset 4px 0 #14233b,inset -4px 0 #14233b;
+}
+.flap-back::after{
+  inset:0 0 7px;
+  clip-path:polygon(29% 0,71% 0,100% 100%,0 100%);
+  background-position:center bottom;
+}
 </style>
 </head>
 <body>
