@@ -432,6 +432,11 @@ body{overflow-x:clip}
   .qr-guide a{display:block;padding:9px 11px;color:#fffaf4;text-shadow:0 1px 4px #221b28;font:500 .93rem/1.4 system-ui;text-underline-offset:4px}
   dialog:has(#book-wrap:not([hidden])) .reader{row-gap:8px}
 }
+.tour-note{border:1px solid #c6a983;background:#fffbf6;color:#3c3030;border-radius:14px;padding:10px 16px;font:500 .93rem/1.4 system-ui;text-align:center;margin:0;max-width:min(90vw,460px)}
+#tour-note{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;z-index:8;pointer-events:none}
+body.touring .guide,body.touring #hint{visibility:hidden}
+#book{touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none}
+#book img{-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -440,8 +445,9 @@ body{overflow-x:clip}
 <p>Preparamos este convite para você</p>
 <h2 id="guest-name">Ulisses Nascimento</h2>
 <p>Será uma alegria compartilhar este dia com você.</p>
-<button id="enter-invitation">Conhecer o convite</button>
+<button id="enter-invitation">Começar o tour</button>
 </section>
+<p id="tour-note" class="tour-note" role="status" hidden></p>
 <main class="page" inert>
   <header class="masthead">
     <p>Convite de casamento</p>
@@ -479,7 +485,7 @@ body{overflow-x:clip}
 </main>
 <dialog id="dialog" aria-label="Leitura do convite">
   <div class="reader">
-    <div class="reader-bar"><button class="close" id="zoom-card" aria-pressed="false" hidden>Ampliar cartão</button><button class="close" id="close" autofocus>Fechar</button></div>
+    <p id="tour-reader" class="tour-note" role="status" hidden></p><div class="reader-bar"><button class="close" id="zoom-card" aria-pressed="false" hidden>Ampliar cartão</button><button class="close" id="close" autofocus>Fechar</button></div>
     <div class="invitation-viewport" id="invitation-viewport"><article class="invitation-reader" id="invitation" hidden>
 <img class="invitation-art" alt="Camila e Elias convidam para seu casamento, com a bênção de seus pais Roberta Sousa, Jhones Cordeiro, Terezinha Maria Rodrigues e Eldo de Sousa Rodrigues. Sábado, 12 de dezembro de 2026, às 15h30. Espaço Rodrigues Buffet, Av. Guacy Fernandes Domingues, 94A, Embu Mirim, Itapecerica da Serra. Confirmação de presença até 30/11/2026." width="1460" height="2048">
 </article></div>
@@ -559,22 +565,90 @@ function readPaper(paper) {
   dialog.showModal();
 }
 
-seal.addEventListener('click', () => setEnvelope(true));
+let tourStep = 'seal';
+function stage(step, message, inReader = false) {
+  tourStep = step;
+  const note = select(inReader ? 'tour-reader' : 'tour-note');
+  select('tour-reader').hidden = select('tour-note').hidden = true;
+  note.textContent = message;
+  note.hidden = false;
+}
+seal.addEventListener('click', () => {
+  setEnvelope(true);
+  if (tourStep === 'seal') {
+    stage('blue','2 de 4 · Toque no cartão azul para ler o convite.');
+    pink.disabled = true;
+    reset.hidden = true;
+    blue.focus({preventScroll:true});
+  }
+});
 reset.addEventListener('click', () => setEnvelope(false));
-blue.addEventListener('click', () => readPaper(blue));
-pink.addEventListener('click', () => readPaper(pink));
-turn.addEventListener('click', () => showSide(!book.classList.contains('flipped')));
+blue.addEventListener('click', () => {
+  readPaper(blue);
+  if (tourStep === 'blue') stage('reading-blue','Leia o convite e toque em Fechar para continuar.',true);
+});
+pink.addEventListener('click', () => {
+  readPaper(pink);
+  if (tourStep === 'pink') {
+    stage('flip','4 de 4 · Toque no cartão rosê ou deslize para um dos lados para ver o verso.',true);
+    select('close').hidden = true;
+
+  }
+});
+function flipCard() {
+  showSide(!book.classList.contains('flipped'));
+  if (tourStep === 'flip') {
+    stage('done','Tour concluído. Agora você pode explorar o convite.',true);
+    document.body.classList.remove('touring');
+    select('close').hidden = false;
+    reset.hidden = false;
+    blue.disabled = pink.disabled = false;
+  }
+}
+turn.addEventListener('click', flipCard);
+let gesture = null;
+let lastSwipe = -Infinity;
+book.addEventListener('pointerdown', event => {
+  if (event.isPrimary && event.button === 0) gesture = {id:event.pointerId,x:event.clientX,y:event.clientY};
+});
+book.addEventListener('dragstart', event => event.preventDefault());
+window.addEventListener('pointerup', event => {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  gesture = null;
+  if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)*1.4) {
+    lastSwipe = performance.now();
+    flipCard();
+  }
+});
+window.addEventListener('pointercancel', () => {gesture = null;});
+book.addEventListener('click', event => {
+  if (performance.now()-lastSwipe < 420) {event.preventDefault();return;}
+  if (!event.target.closest('a')) flipCard();
+});
+dialog.addEventListener('cancel', event => {if (tourStep === 'flip') event.preventDefault();});
 select('close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {
-  if (event.target === dialog) dialog.close();
+  if (event.target === dialog && tourStep !== 'flip') dialog.close();
 });
-dialog.addEventListener('close', () => selectedPaper.focus({preventScroll:true}));
+dialog.addEventListener('close', () => {
+  select('tour-reader').hidden = true;
+  if (tourStep === 'reading-blue') {
+    stage('pink','3 de 4 · Toque no cartão rosê para ver a confirmação.');
+    blue.disabled = true;
+    pink.disabled = false;
+    pink.focus({preventScroll:true});
+  } else selectedPaper.focus({preventScroll:true});
+});
 
 
 const guestName = new URLSearchParams(window.location.search).get('nome');
 if (guestName && guestName.trim()) select('guest-name').textContent = guestName.trim().slice(0,120);
 document.body.classList.add('welcoming');
 select('enter-invitation').addEventListener('click', () => {
+  document.body.classList.add('touring');
+  stage('seal','1 de 4 · Toque no lacre dourado para abrir.');
   select('welcome').hidden = true;
   document.body.classList.remove('welcoming');
   document.querySelector('.page').inert = false;
