@@ -339,6 +339,8 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
   text-decoration:none;font-size:.8rem}
 body{overflow-x:clip}
 
+.envelope.open.closing .flap{transform:rotateX(0deg)}
+.envelope.closing .guide{visibility:hidden}
 /* The hinge turns toward the viewer. Each side is painted only while facing forward. */
 .flap-front{transform:rotateX(0deg)}
 .flap-side{-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -581,7 +583,20 @@ seal.addEventListener('click', () => {
     blue.focus({preventScroll:true});
   }
 });
-reset.addEventListener('click', () => setEnvelope(false));
+const flap = envelope.querySelector('.flap');
+async function closeEnvelope() {
+  if (envelope.classList.contains('closing')) return;
+  envelope.classList.add('closing');
+  blue.disabled = pink.disabled = reset.disabled = true;
+  // Flush the new angle before reading the transition, including on a rapid reversal.
+  getComputedStyle(flap).transform;
+  const motion = flap.getAnimations().find(animation => animation.transitionProperty === 'transform');
+  if (motion) await motion.finished.catch(() => {});
+  envelope.classList.remove('closing');
+  reset.disabled = false;
+  setEnvelope(false);
+}
+reset.addEventListener('click', closeEnvelope);
 blue.addEventListener('click', () => {
   readPaper(blue);
   if (tourStep === 'blue') stage('reading-blue','Leia o convite e toque em Fechar para continuar.',true);
