@@ -87,13 +87,24 @@ h1 i{color:#a37750;font-weight:400;font-size:.8em}
 }
 .flap-back::before{background:linear-gradient(145deg,#2a3b57,#0a1428 60%,#182845)}
 .corner{
-  position:absolute;z-index:2;bottom:-.2%;left:27.75%;
+  position:absolute;z-index:2;bottom:0;left:calc(28% - 7px);
   width:10.2%;aspect-ratio:26/23;pointer-events:none;
   background:url('data:image/webp;base64,UklGRrABAABXRUJQVlA4IKQBAACwCACdASoaABcAPjESh0KiIQ39VgAQAYJQBOmUI8c+jEOd5eJTh4svmX/c+4H+m2+QfqSHl31uPueForvQWburajL8RCEObIRXp5GfNgAA/v6q/p3zNvExa/4oc506x7O/HTojSuuqg37P6V5v1+vewbi9yPkcElkHGyKp+7pbFWWa82Rn8Fibtyr4KaIinc/15bq1kOf/ct2vf6HHR77N+o50+Pc1jE/tnmMFdL8/s8Xf7e4QMeGrOBNofu+Ir/UnczZfa+/EWfmnv+X2BGv+ZavfkyLpTVacMwL7FuS+wbiG/ycerOOtQG6GcjOV2Q6+NxkClBIKitNSIIzKbWchijwiIUdC3fz+m/0PJ1jv0Vc/Ht/Oqs8eb16goDvdkfh/RISH2Ue0yq9PImor2DPXx9LOa7ENGhz4edlfX0pC+/mfxlZHh//PBWsj9xrvaLS+lSrr/fPYL2W9vWbq7feJpnCknaSiP4X/vUf36NJ6qkXKdEkvZzDpGr9hTWFVE9ExgQTzr8nq8idZLPb+Uei8TyQ31/J2sUcuc7lI5a5bzvxgAAA=') center/100% 100% no-repeat;
   clip-path:polygon(1% 4%,18% 17%,25% 40%,30% 63%,47% 65%,59% 70%,76% 70%,96% 93%,94% 99%,17% 96%,9% 79%);
 }
-.corner.right{left:auto;right:27.75%;transform:scaleX(-1)}
-.flap-back .corner{bottom:.5%}
+.corner{transform:skewX(16deg);transform-origin:bottom left}
+.corner.right{left:auto;right:calc(28% - 7px);transform:scaleX(-1) skewX(16deg);transform-origin:bottom right}
+.flap-back{isolation:isolate}
+.flap-back::before{z-index:2}
+.flap-back::after{z-index:3;inset:8px 9px 7px}
+.flap-back .corner{z-index:1;bottom:0}
+.flap-back .seal-back{z-index:1}
+.seal,.seal-back{
+  background-size:108% 108%;
+  background-position:50% 48%;
+  clip-path:circle(48% at 50% 50%);
+}
+.seal{filter:drop-shadow(0 2px 2px #02071655)}
 .seal-back{box-shadow:0 2px 4px #02071677}
 .papers{position:absolute;z-index:2;inset:0;pointer-events:none}
 .paper{position:absolute;left:7%;width:86%;height:52%;padding:12px 14px 0;border:1px solid #ffffff24;border-radius:2px;box-shadow:0 5px 14px #05071465;transform:translateY(75%);opacity:0;transition:transform .65s cubic-bezier(.23,.78,.24,1),opacity .23s;text-align:center;display:flex;align-items:center;flex-direction:column;gap:5px}
