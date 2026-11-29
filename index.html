@@ -304,6 +304,20 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
   .masthead p{display:none}
   .footer{min-height:35px}
 }
+
+/* Slight overlap closes the seam when the flap rests on the lower pocket. */
+.flap{height:70.6%}
+.flap-front::after{
+  inset:1px 1px 0;
+  clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);
+}
+.flap-back .corner{
+  visibility:visible;z-index:4;bottom:0;left:26.5%;
+  width:8%;transform:none;
+}
+.flap-back .corner.right{
+  left:auto;right:26.5%;transform:scaleX(-1);transform-origin:center;
+}
 </style>
 </head>
 <body>
