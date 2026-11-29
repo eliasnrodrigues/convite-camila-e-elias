@@ -437,6 +437,11 @@ body{overflow-x:clip}
 body.touring .guide,body.touring #hint{visibility:hidden}
 #book{touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none}
 #book img{-webkit-user-drag:none}
+.rose-actions{display:flex;align-items:center;justify-content:center;gap:18px}
+.rose-actions:has(.turn[hidden]){display:none}
+.site-link{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:5px;background:#19283e;color:#fff7eb;text-decoration:none;font:500 .9rem/1.4 system-ui}
+.site-link span{color:#e6c799;font-size:1.1em}
+.site-link:is(:hover,:focus-visible){background:#2a405a}
 </style>
 </head>
 <body>
@@ -496,8 +501,7 @@ body.touring .guide,body.touring #hint{visibility:hidden}
       <article class="face pink back rose-stock" id="back" aria-hidden="true"><img class="rose-art rose-back" alt="Manual dos convidados. Convite nominal. Confirme até 30 de novembro. Chegue no horário marcado. Participe da cerimônia. Cuidado para não atrapalhar os fotógrafos. Não saia sem se despedir. Aguarde a liberação da mesa de doces. Não leve a decoração para casa. Aproveite a festa!" width="1240" height="1748"></article>
     </div>
     </div>
-    <p class="qr-guide" id="qr-guide" hidden><svg viewBox="0 0 110 65" aria-hidden="true"><path d="M8 5C8 45 42 60 97 51M88 44L99 51L89 58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer"><span class="qr-desktop-label">Toque no QR code para acessar nosso site</span><span class="qr-mobile-label">Acessar o site dos noivos ↗</span></a></p>
-<button class="turn" id="turn" hidden>Ver verso</button>
+    <div class="rose-actions"><a class="site-link" id="qr-guide" href="https://camilaandelias.github.io/casamento/" target="_blank" rel="noopener noreferrer" hidden>Site dos noivos <span aria-hidden="true">↗</span></a><button class="turn" id="turn" hidden>Ver verso</button></div>
   </div>
 </dialog>
 <script>
