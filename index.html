@@ -230,7 +230,7 @@ dialog[open] .reader > .face,dialog[open] .book-wrap{animation:lift .5s cubic-be
   <div class="scene">
     <div class="envelope" id="envelope">
       <div class="shell rear" aria-hidden="true"></div>
-      <div class="papers">
+      <div class="papers" hidden>
         <button class="paper blue" id="blue" disabled aria-haspopup="dialog"><small>O casamento</small><em>Camila e Elias</em></button>
         <button class="paper pink" id="pink" disabled aria-haspopup="dialog"><small>Cartão frente e verso</small><em>Confirmação de presença</em></button>
       </div>
@@ -297,10 +297,10 @@ function setEnvelope(isOpen) {
   envelope.classList.toggle('open', isOpen);
   seal.setAttribute('aria-expanded', String(isOpen));
   seal.disabled = isOpen;
-  blue.disabled = pink.disabled = !isOpen;
+  blue.disabled = pink.disabled = true;
   reset.hidden = !isOpen;
-  select('hint').textContent = isOpen ? 'Escolha um dos cartões para ler.' : 'Toque no lacre dourado para abrir.';
-  (isOpen ? blue : seal).focus({preventScroll:true});
+  select('hint').textContent = isOpen ? ' ' : 'Toque no lacre dourado para abrir.';
+  (isOpen ? reset : seal).focus({preventScroll:true});
 }
 
 function showSide(showBack) {
