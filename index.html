@@ -40,10 +40,10 @@ h1 i{color:#a37750;font-weight:400;font-size:.8em}
 .fold-bottom::before{content:'';position:absolute;top:70%;left:29%;right:29%;height:1px;background:#a4b7df35}
 .flap{
   position:absolute;z-index:4;inset:0 0 auto;height:70%;pointer-events:none;
-  transform-origin:50% 0;transform-style:preserve-3d;
+  transform-origin:50% 0;transform:rotateX(0deg);transform-style:preserve-3d;
   transition:transform .85s cubic-bezier(.43,.04,.21,1);
 }
-.open .flap{transform:translateY(2px) rotateX(-180deg)}
+.open .flap{transform:translateY(2px) rotateX(180deg)}
 .open.envelope,.open .rear{border-top-left-radius:0;border-top-right-radius:0}
 .envelope::after{
   content:'';position:absolute;z-index:4;top:-2px;left:0;right:0;height:5px;
@@ -176,7 +176,7 @@ dialog[open] .reader > .face,dialog[open] .book-wrap{animation:lift .5s cubic-be
 .rear{border-color:#14233b}
 
 /* The lining meets at the fold with identical scale and horizontal alignment. */
-.open .flap{transform:rotateX(-180deg)}
+.open .flap{transform:rotateX(180deg)}
 .envelope::after{display:none}
 .rear{
   border:0;
@@ -339,15 +339,9 @@ dialog:has(#book-wrap:not([hidden])){width:min(96vw,610px)}
   text-decoration:none;font-size:.8rem}
 body{overflow-x:clip}
 
-/* Explicit face visibility also prevents mobile backface compositing leaks. */
-.flap-front{visibility:visible;transition:visibility 0s .34s}
-.open .flap-front{visibility:hidden;transition:visibility 0s .34s}
-.flap-back{visibility:hidden;transition:visibility 0s .34s}
-.open .flap-back{visibility:visible;transition:visibility 0s .34s}
+/* The hinge turns toward the viewer. Each side is painted only while facing forward. */
+.flap-front{transform:rotateX(0deg)}
 .flap-side{-webkit-backface-visibility:hidden;backface-visibility:hidden}
-@media(prefers-reduced-motion:reduce){
-  .flap-front,.flap-back,.open .flap-front,.open .flap-back{transition:none}
-}
 
 /* Opening focuses the envelope by scrolling, while all surrounding text remains reachable. */
 .page:has(.envelope.open){
